@@ -1,0 +1,37 @@
+{
+  "resource_changes": [
+    {
+      "address": "module.vpc.aws_vpc.main",
+      "type": "aws_vpc",
+      "name": "main",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": { "cidr_block": "10.0.0.0/16" },
+        "after_unknown": { "id": true }
+      }
+    },
+    {
+      "address": "module.vpc.subnet.public",
+      "type": "aws_subnet",
+      "name": "public",
+      "change": {
+        "actions": ["update"],
+        "before": { "availability_zone": "us-east-1a" },
+        "after": { "availability_zone": "us-east-1b" },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_instance.web",
+      "type": "aws_instance",
+      "name": "web",
+      "change": {
+        "actions": ["delete"],
+        "before": { "instance_type": "t2.micro" },
+        "after": null,
+        "after_unknown": {}
+      }
+    }
+  ]
+}
