@@ -134,6 +134,12 @@ bun run build   # Compile TypeScript → dist/
 bun test        # Run all tests
 ```
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
+## Contributing
+
+Contributions are welcome — including those authored or assisted by AI tools (Claude, Copilot, etc.). See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 [MIT](LICENSE)
