@@ -6,88 +6,127 @@ import * as os from 'node:os';
 import open from 'open';
 import { buildTree } from './parser';
 import { generateHTML } from './template';
+import { loadConfig } from './config';
+import { detectCli, runPlanWorkflow, SubprocessError } from './runner';
 
-async function cleanupTempFiles() {
+function cleanupTempFiles() {
   try {
     const tempDir = os.tmpdir();
     const files = fs.readdirSync(tempDir);
     const now = Date.now();
     for (const file of files) {
-      if (file.startsWith('tf-plan-viewer-') && file.endsWith('.html')) {
+      // Match both old and new prefixes for transition period
+      if ((file.startsWith('tf-plan-checkr-') || file.startsWith('tf-plan-viewer-')) && file.endsWith('.html')) {
         const filePath = path.join(tempDir, file);
         const stats = fs.statSync(filePath);
-        // Delete files older than 1 minute to ensure we don't kill a just-opened session
         if (now - stats.mtimeMs > 60000) {
           fs.unlinkSync(filePath);
         }
       }
     }
-  } catch (err) {
+  } catch {
     // Ignore cleanup errors
   }
+}
+
+async function viewPlanJson(planJson: any) {
+  if (!planJson.resource_changes) {
+    throw new Error('Error: Input JSON does not contain resource_changes');
+  }
+
+  const rootNode = buildTree(planJson.resource_changes);
+  const html = generateHTML(rootNode);
+  const tmpPath = path.join(os.tmpdir(), `tf-plan-checkr-${Math.random().toString(36).substring(2, 10)}.html`);
+
+  fs.writeFileSync(tmpPath, html);
+  console.log(`Generated HTML: ${tmpPath}`);
+  await open(tmpPath);
 }
 
 async function run() {
   const program = new Command();
 
   program
-    .name('tf-plan-viewer')
+    .name('tf-plan-checkr')
     .description('An OpenTofu/Terraform plan visualizer')
-    .version('0.1.0')
-    .argument('[plan_file]', 'The OpenTofu/Terraform plan.json file to visualize', '-')
-    .action(async (plan_file) => {
-      await cleanupTempFiles();
+    .version('1.0.0');
 
-      let inputData = '';
+  const viewCmd = new Command('view')
+    .description('Visualize an OpenTofu/Terraform plan')
+    .argument('[plan_file]', 'Path to a plan JSON file (omit to run full workflow)')
+    .option('--cli <name>', 'Override CLI binary (tofu or terraform)')
+    .option('--keep', 'Keep plan.out in current directory after viewing', false)
+    .passThroughOptions()
+    .action(async (planFile, options, command) => {
+      cleanupTempFiles();
 
-      if (plan_file === '-') {
+      // Everything after -- in process.argv is passed through to the plan command
+      const dashDashIndex = process.argv.indexOf('--');
+      const planArgs = dashDashIndex !== -1 ? process.argv.slice(dashDashIndex + 1) : [];
+
+      // Mode 1: File argument provided
+      if (planFile) {
+        let inputData: string;
+        try {
+          inputData = fs.readFileSync(path.resolve(process.cwd(), planFile), 'utf8');
+        } catch (err: any) {
+          throw new Error(`Error reading ${planFile}: ${err.message}`);
+        }
+        let planJson;
+        try {
+          planJson = JSON.parse(inputData);
+        } catch (err: any) {
+          throw new Error(`Error parsing JSON: ${err.message}`);
+        }
+        await viewPlanJson(planJson);
+        return;
+      }
+
+      // Mode 2: Piped stdin
+      if (!process.stdin.isTTY) {
+        let inputData = '';
         process.stdin.setEncoding('utf8');
         for await (const chunk of process.stdin) {
           inputData += chunk;
         }
-      } else {
-        try {
-          inputData = fs.readFileSync(path.resolve(process.cwd(), plan_file), 'utf8');
-        } catch (err: any) {
-          throw new Error(`Error reading ${plan_file}: ${err.message}`);
+        if (!inputData.trim()) {
+          throw new Error('Error: Empty input');
         }
+        let planJson;
+        try {
+          planJson = JSON.parse(inputData);
+        } catch (err: any) {
+          throw new Error(`Error parsing JSON: ${err.message}`);
+        }
+        await viewPlanJson(planJson);
+        return;
       }
 
-      if (!inputData.trim()) {
-        throw new Error('Error: Empty input');
-      }
+      // Mode 3: Full workflow
+      const config = loadConfig();
+      const cli = detectCli({
+        cliFlag: options.cli,
+        configCli: config.cli,
+      });
 
-      let planJson;
-      try {
-        planJson = JSON.parse(inputData);
-      } catch (err: any) {
-        throw new Error(`Error parsing JSON: ${err.message}`);
-      }
+      console.log(`Using ${cli} to generate plan...`);
+      const planJson = runPlanWorkflow({
+        cli,
+        cwd: process.cwd(),
+        planArgs,
+        keep: options.keep,
+      });
 
-      if (!planJson.resource_changes) {
-        throw new Error('Error: Input JSON does not contain resource_changes');
-      }
-
-      const rootNode = buildTree(planJson.resource_changes);
-      const html = generateHTML(rootNode);
-
-      const tmpPath = path.join(os.tmpdir(), `tf-plan-viewer-${Math.random().toString(36).substring(2, 10)}.html`);
-
-      try {
-        fs.writeFileSync(tmpPath, html);
-      } catch (err: any) {
-        throw new Error(`Error writing temporary file: ${err.message}`);
-      }
-
-      console.log(`Generated HTML: ${tmpPath}`);
-      await open(tmpPath);
+      await viewPlanJson(planJson);
     });
+
+  program.addCommand(viewCmd, { isDefault: true });
 
   try {
     await program.parseAsync(process.argv);
   } catch (err: any) {
     console.error(err.message);
-    process.exit(1);
+    process.exit(err instanceof SubprocessError ? err.exitCode : 1);
   }
 }
 
