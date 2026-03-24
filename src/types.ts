@@ -4,9 +4,9 @@ export interface ResourceChange {
   name: string;
   change: {
     actions: string[];
-    before: any;
-    after: any;
-    after_unknown: any;
+    before: unknown;
+    after: unknown;
+    after_unknown: unknown;
   };
 }
 

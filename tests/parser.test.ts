@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'bun:test';
 import { buildTree } from '../src/parser';
-import { ResourceChange, PlanNode } from '../src/types';
+import { ResourceChange } from '../src/types';
 
 describe('buildTree', () => {
   it('should build a simple tree for a single resource', () => {
@@ -64,5 +64,49 @@ describe('buildTree', () => {
 
     const root = buildTree(changes);
     expect(root.children['module'].children['a'].status).toBe('delete');
+  });
+
+  it('should handle update actions as change status', () => {
+    const changes: ResourceChange[] = [
+      {
+        address: 'res1',
+        type: 'res',
+        name: 'res1',
+        change: { actions: ['update'], before: {}, after: {}, after_unknown: {} }
+      }
+    ];
+
+    const root = buildTree(changes);
+    expect(root.children['res1'].status).toBe('change');
+  });
+
+  it('should handle unknown actions as change status', () => {
+    const changes: ResourceChange[] = [
+      {
+        address: 'res1',
+        type: 'res',
+        name: 'res1',
+        change: { actions: ['unknown'], before: {}, after: {}, after_unknown: {} }
+      }
+    ];
+
+    const root = buildTree(changes);
+    expect(root.children['res1'].status).toBe('change');
+    expect(root.status).toBe('change');
+  });
+
+  it('should handle replace actions correctly (create and delete)', () => {
+    const changes: ResourceChange[] = [
+      {
+        address: 'res1',
+        type: 'res',
+        name: 'res1',
+        change: { actions: ['create', 'delete'], before: {}, after: {}, after_unknown: {} }
+      }
+    ];
+
+    const root = buildTree(changes);
+    expect(root.children['res1'].status).toBe('replace');
+    expect(root.actionCounts.replace).toBe(1);
   });
 });

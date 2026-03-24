@@ -7,11 +7,15 @@ const STATUS_PRIORITY: Record<string, number> = {
   'change': 3,
   'add': 4,
   'delete': 5,
+  'replace': 6,
 };
 
 function getStatusFromActions(actions: string[]): string {
   if (actions.length === 0 || (actions.length === 1 && actions[0] === 'no-op')) {
     return 'noop';
+  }
+  if (actions.includes('create') && actions.includes('delete')) {
+    return 'replace';
   }
   if (actions.includes('create')) {
     return 'add';
@@ -31,10 +35,10 @@ function updateStatus(currentStatus: string, newStatus: string): string {
   return newPriority > currentPriority ? newStatus : currentStatus;
 }
 
-export function buildTree(resourceChanges: ResourceChange[]): PlanNode {
-  const root: PlanNode = {
-    name: 'root',
-    fullName: 'root',
+function createDefaultNode(name: string, fullName: string): PlanNode {
+  return {
+    name,
+    fullName,
     status: 'noop',
     children: {},
     changeCount: 0,
@@ -42,54 +46,38 @@ export function buildTree(resourceChanges: ResourceChange[]): PlanNode {
       add: 0,
       delete: 0,
       change: 0,
+      replace: 0,
       noop: 0,
     },
   };
+}
 
-  for (const resource of resourceChanges) {
-    const parts = resource.address.split('.');
-    let currentNode = root;
+function insertResourceIntoTree(root: PlanNode, resource: ResourceChange) {
+  const parts = resource.address.split('.');
+  let currentNode = root;
 
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i];
-      const isLast = i === parts.length - 1;
-      const fullName = parts.slice(0, i + 1).join('.');
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    const isLast = i === parts.length - 1;
+    const fullName = parts.slice(0, i + 1).join('.');
 
-      if (!currentNode.children[part]) {
-        currentNode.children[part] = {
-          name: part,
-          fullName: fullName,
-          status: 'noop', // Default
-          children: {},
-          changeCount: 0,
-          actionCounts: {
-            add: 0,
-            delete: 0,
-            change: 0,
-            noop: 0,
-          },
-        };
-      }
-
-      const nextNode = currentNode.children[part];
-
-      if (isLast) {
-        nextNode.resource = resource;
-        const status = getStatusFromActions(resource.change.actions);
-        nextNode.status = status;
-        if (status !== 'noop') {
-          nextNode.changeCount = 1;
-        }
-      }
-
-      currentNode = nextNode;
+    if (!currentNode.children[part]) {
+      currentNode.children[part] = createDefaultNode(part, fullName);
     }
+
+    const nextNode = currentNode.children[part];
+
+    if (isLast) {
+      nextNode.resource = resource;
+      const status = getStatusFromActions(resource.change.actions);
+      nextNode.status = status;
+      if (status !== 'noop') {
+        nextNode.changeCount = 1;
+      }
+    }
+
+    currentNode = nextNode;
   }
-
-  // Final pass to calculate status and counts for all nodes recursively
-  calculateAggregateStats(root);
-
-  return root;
 }
 
 function calculateAggregateStats(node: PlanNode): void {
@@ -97,7 +85,8 @@ function calculateAggregateStats(node: PlanNode): void {
 
   // Initialize with node's own resource status if it exists
   if (node.resource) {
-    node.actionCounts[node.status as keyof typeof node.actionCounts]++;
+    const statusKey = node.status as keyof typeof node.actionCounts;
+    node.actionCounts[statusKey] = (node.actionCounts[statusKey] || 0) + 1;
   }
 
   if (childNames.length === 0) {
@@ -105,7 +94,7 @@ function calculateAggregateStats(node: PlanNode): void {
   }
 
   let totalChangeCount = 0;
-  let aggregatedStatus = node.status; // Start with current status (if it's a resource itself)
+  let aggregatedStatus = node.status;
 
   for (const name of childNames) {
     const child = node.children[name];
@@ -121,4 +110,17 @@ function calculateAggregateStats(node: PlanNode): void {
 
   node.changeCount += totalChangeCount;
   node.status = aggregatedStatus;
+}
+
+export function buildTree(resourceChanges: ResourceChange[]): PlanNode {
+  const root = createDefaultNode('root', 'root');
+
+  for (const resource of resourceChanges) {
+    insertResourceIntoTree(root, resource);
+  }
+
+  // Final pass to calculate status and counts for all nodes recursively
+  calculateAggregateStats(root);
+
+  return root;
 }
