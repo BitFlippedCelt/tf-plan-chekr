@@ -2,10 +2,11 @@
 
 A CLI tool that visualizes OpenTofu/Terraform plan output as an interactive, hierarchical tree in your browser.
 
-Pipe your plan JSON in, get a self-contained HTML file with a full React UI — no server required.
+Run it in any tofu/terraform project directory and it handles the rest — no pipes, no flags, no ceremony.
 
 ## Features
 
+- **Zero-config workflow** — auto-detects tofu or terraform, runs the plan, opens the viewer
 - **Hierarchical Tree View** — infrastructure changes displayed in a structured, collapsible tree
 - **Fuzzy Filtering** — quickly find resources by name or address
 - **Expand/Collapse All** — navigate large plans efficiently
@@ -13,6 +14,100 @@ Pipe your plan JSON in, get a self-contained HTML file with a full React UI — 
 - **Status Badges** — instantly identify add, delete, change, replace, and no-op actions
 - **Resizable Sidebar** — drag to adjust the resource tree width
 - **Dark/Light Mode** — toggle with one click
+
+## Quick Start
+
+In any OpenTofu or Terraform project directory:
+
+```bash
+tf-plan-checkr
+```
+
+That's it. The tool detects which CLI is available, runs `plan` and `show`, and opens the result in your browser.
+
+## Usage
+
+### Zero-config (auto-detect)
+
+```bash
+tf-plan-checkr
+```
+
+Detects `tofu` first, falls back to `terraform`. Runs plan with a temporary output file, converts it to JSON, opens the viewer, then cleans up.
+
+### Viewing an existing plan file
+
+```bash
+tf-plan-checkr view plan.json
+```
+
+Or with the default subcommand (file path as argument):
+
+```bash
+tf-plan-checkr plan.json
+```
+
+### Piping from stdin
+
+```bash
+tofu show -json plan.out | tf-plan-checkr
+```
+
+```bash
+terraform show -json plan.out | tf-plan-checkr
+```
+
+### Specifying the CLI explicitly
+
+```bash
+tf-plan-checkr --cli terraform
+```
+
+```bash
+tf-plan-checkr --cli tofu
+```
+
+### Passing extra arguments to the plan command
+
+```bash
+tf-plan-checkr -- -var-file=prod.tfvars -target=module.network
+```
+
+Arguments after `--` are forwarded directly to the underlying `plan` invocation.
+
+### Keeping the temporary plan file
+
+```bash
+tf-plan-checkr --keep
+```
+
+By default the `.tf-plan-checkr-plan.out` temp file is removed after use. `--keep` leaves it in place.
+
+## CLI Options
+
+| Option | Description |
+|---|---|
+| `--cli <name>` | Force a specific CLI (`tofu` or `terraform`) |
+| `--keep` | Keep the temporary plan output file after use |
+| `-- <args>` | Pass extra arguments to the plan command |
+
+## Configuration
+
+Create `~/.tf-plan-checkr.json` to set defaults:
+
+```json
+{
+  "cli": "terraform"
+}
+```
+
+Supported fields:
+
+| Field | Description |
+|---|---|
+| `cli` | Preferred CLI to use (`tofu` or `terraform`) |
+
+Command-line flags take precedence over config file values.
 
 ## Installation
 
@@ -27,36 +122,6 @@ Optionally, link the binary globally:
 
 ```bash
 bun link
-```
-
-## Usage
-
-The tool reads an OpenTofu or Terraform plan in JSON format from stdin or a file path.
-
-### Piping from OpenTofu
-
-```bash
-tofu plan -out plan.out && tofu show -json plan.out | tf-plan-viewer
-```
-
-### Piping from Terraform
-
-```bash
-terraform plan -out plan.out && terraform show -json plan.out | tf-plan-viewer
-```
-
-### Reading from a file
-
-```bash
-tofu show -json plan.out > plan.json
-tf-plan-viewer plan.json
-```
-
-### Suppressing CLI output
-
-```bash
-tofu plan -out plan.out > /dev/null && \
-tofu show -json plan.out 2>/dev/null | tf-plan-viewer
 ```
 
 ## Development
