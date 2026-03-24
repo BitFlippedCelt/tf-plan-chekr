@@ -2,18 +2,20 @@ import { describe, it, expect } from 'bun:test';
 import { detectCli } from '../src/runner';
 
 describe('detectCli', () => {
+  const alwaysFound: (cmd: string) => string | null = (cmd) => `/usr/bin/${cmd}`;
+
   it('should return --cli flag value when provided', () => {
-    const result = detectCli({ cliFlag: 'terraform', configCli: undefined });
+    const result = detectCli({ cliFlag: 'terraform', configCli: undefined, which: alwaysFound });
     expect(result).toBe('terraform');
   });
 
   it('should return config cli when no flag provided', () => {
-    const result = detectCli({ cliFlag: undefined, configCli: 'tofu' });
+    const result = detectCli({ cliFlag: undefined, configCli: 'tofu', which: alwaysFound });
     expect(result).toBe('tofu');
   });
 
   it('should prefer --cli flag over config', () => {
-    const result = detectCli({ cliFlag: 'terraform', configCli: 'tofu' });
+    const result = detectCli({ cliFlag: 'terraform', configCli: 'tofu', which: alwaysFound });
     expect(result).toBe('terraform');
   });
 

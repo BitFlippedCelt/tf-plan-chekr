@@ -17,11 +17,10 @@ export interface DetectCliOptions {
 
 export function detectCli(options: DetectCliOptions): string {
   const which = options.which ?? defaultWhich;
-  const whichProvided = options.which !== undefined;
 
   // --cli flag takes priority
   if (options.cliFlag) {
-    if (whichProvided && !which(options.cliFlag)) {
+    if (!which(options.cliFlag)) {
       throw new Error(`CLI '${options.cliFlag}' not found on PATH`);
     }
     return options.cliFlag;
@@ -29,7 +28,7 @@ export function detectCli(options: DetectCliOptions): string {
 
   // Config file cli
   if (options.configCli) {
-    if (whichProvided && !which(options.configCli)) {
+    if (!which(options.configCli)) {
       throw new Error(`CLI '${options.configCli}' (from config) not found on PATH`);
     }
     return options.configCli;
