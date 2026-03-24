@@ -81,7 +81,7 @@ Arguments after `--` are forwarded directly to the underlying `plan` invocation.
 tf-plan-checkr --keep
 ```
 
-By default the `.tf-plan-checkr-plan.out` temp file is removed after use. `--keep` leaves it in place.
+By default the `.tf-plan-checkr-plan.out` temp file is removed after use. `--keep` renames it to `plan.out` in the current directory.
 
 ## CLI Options
 

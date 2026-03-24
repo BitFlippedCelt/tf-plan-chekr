@@ -101,7 +101,13 @@ export function runPlanWorkflow(options: RunPlanWorkflowOptions): PlanJson {
       throw new SubprocessError(`show command failed with exit code ${showResult.status}`, showResult.status ?? 1);
     }
 
-    const planJson: PlanJson = JSON.parse(showResult.stdout);
+    let planJson: PlanJson;
+    try {
+      planJson = JSON.parse(showResult.stdout);
+    } catch (err: any) {
+      cleanup();
+      throw new Error(`Error parsing JSON from show output: ${err.message}`);
+    }
 
     if (keep) {
       fs.renameSync(tempPlanPath, path.join(cwd, 'plan.out'));

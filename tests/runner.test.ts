@@ -155,4 +155,34 @@ elif [ "$1" = "show" ]; then echo '{"resource_changes":[]}'; exit 0; fi
     expect(args).toContain('-var-file=prod.tfvars');
     expect(args).toContain('-target=module.foo');
   });
+
+  it('should throw if show command fails', () => {
+    const mockCli = path.join(testDir, 'mock-tofu');
+    fs.writeFileSync(mockCli, `#!/bin/sh
+if [ "$1" = "plan" ]; then touch "$3"; exit 0
+elif [ "$1" = "show" ]; then exit 1; fi
+`, { mode: 0o755 });
+
+    expect(() => runPlanWorkflow({
+      cli: mockCli,
+      cwd: testDir,
+      planArgs: [],
+    })).toThrow('show command failed');
+    expect(fs.existsSync(path.join(testDir, '.tf-plan-checkr-plan.out'))).toBe(false);
+  });
+
+  it('should throw on invalid JSON from show output', () => {
+    const mockCli = path.join(testDir, 'mock-tofu');
+    fs.writeFileSync(mockCli, `#!/bin/sh
+if [ "$1" = "plan" ]; then touch "$3"; exit 0
+elif [ "$1" = "show" ]; then echo 'not valid json'; exit 0; fi
+`, { mode: 0o755 });
+
+    expect(() => runPlanWorkflow({
+      cli: mockCli,
+      cwd: testDir,
+      planArgs: [],
+    })).toThrow('Error parsing JSON from show output');
+    expect(fs.existsSync(path.join(testDir, '.tf-plan-checkr-plan.out'))).toBe(false);
+  });
 });
