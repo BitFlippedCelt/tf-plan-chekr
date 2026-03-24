@@ -6,84 +6,77 @@ import * as os from 'node:os';
 
 const BIN_PATH = path.resolve(__dirname, '../dist/index.js');
 
+// Helper: valid plan JSON for reuse
+const VALID_PLAN_JSON = JSON.stringify({
+  resource_changes: [
+    {
+      address: 'aws_s3_bucket.main',
+      type: 'aws_s3_bucket',
+      name: 'main',
+      change: { actions: ['create'], before: null, after: {}, after_unknown: {} }
+    }
+  ]
+});
+
 describe('CLI (index.ts)', () => {
-  it('should show help when run with --help', () => {
+  it('should show help with updated binary name', () => {
     const result = spawnSync('bun', [BIN_PATH, '--help'], { encoding: 'utf8' });
-    expect(result.stdout).toContain('Usage: tf-plan-viewer');
+    expect(result.stdout).toContain('Usage: tf-plan-checkr');
     expect(result.status).toBe(0);
   });
 
-  it('should exhibit error on empty input', () => {
+  it('should show view subcommand help', () => {
+    const result = spawnSync('bun', [BIN_PATH, 'view', '--help'], { encoding: 'utf8' });
+    expect(result.stdout).toContain('plan_file');
+    expect(result.stdout).toContain('--cli');
+    expect(result.stdout).toContain('--keep');
+    expect(result.status).toBe(0);
+  });
+
+  // Stdin tests: spawnSync with input: makes isTTY false in child,
+  // so these route to stdin mode (Mode 2) as expected.
+
+  it('should error on empty stdin input', () => {
     const result = spawnSync('bun', [BIN_PATH], { input: '', encoding: 'utf8' });
     expect(result.stderr).toContain('Error: Empty input');
     expect(result.status).toBe(1);
   });
 
-  it('should error on invalid JSON', () => {
+  it('should error on invalid JSON from stdin', () => {
     const result = spawnSync('bun', [BIN_PATH], { input: '{invalid:json}', encoding: 'utf8' });
     expect(result.stderr).toContain('Error parsing JSON');
     expect(result.status).toBe(1);
   });
 
-  it('should error on JSON without resource_changes', () => {
+  it('should error on JSON without resource_changes from stdin', () => {
     const result = spawnSync('bun', [BIN_PATH], { input: '{}', encoding: 'utf8' });
     expect(result.stderr).toContain('Error: Input JSON does not contain resource_changes');
     expect(result.status).toBe(1);
   });
 
-  it('should generate HTML and open it for valid JSON input', () => {
-    const validJson = JSON.stringify({
-      resource_changes: [
-        {
-          address: 'aws_s3_bucket.main',
-          type: 'aws_s3_bucket',
-          name: 'main',
-          change: { actions: ['create'], before: null, after: {}, after_unknown: {} }
-        }
-      ]
-    });
-
-    // Mocking 'open' is hard without affecting the actual system.
-    // We'll check if it produces the expected output.
-    // Note: index.ts calls process.exit(0) on success, so we can check that.
-
-    // We use a mock browser by setting BROWSER=echo or similar if the 'open' package respects it.
-    // However, since we just want to verify coverage, running it and checking the exit code is enough.
+  it('should generate HTML from stdin pipe', () => {
     const result = spawnSync('bun', [BIN_PATH], {
-      input: validJson,
+      input: VALID_PLAN_JSON,
       encoding: 'utf8',
-      env: { ...process.env, BROWSER: 'echo' } // Try to prevent actual browser from opening
+      env: { ...process.env, BROWSER: 'echo' }
     });
 
     expect(result.stdout).toContain('Generated HTML:');
     expect(result.status).toBe(0);
 
-    // Verify temp file exists
     const match = result.stdout.match(/Generated HTML: (.*\.html)/);
-    if (match && match[1]) {
+    if (match?.[1]) {
       const tempFile = match[1].trim();
       expect(fs.existsSync(tempFile)).toBe(true);
-      // Clean up manually for the test
       fs.unlinkSync(tempFile);
     }
   });
 
-  it('should read from a file if path is provided', () => {
-    const validJson = JSON.stringify({
-      resource_changes: [
-        {
-          address: 'aws_s3_bucket.main',
-          type: 'aws_s3_bucket',
-          name: 'main',
-          change: { actions: ['no-op'], before: {}, after: {}, after_unknown: {} }
-        }
-      ]
-    });
-
+  it('should read from a file argument', () => {
     const tmpJson = path.join(os.tmpdir(), `test-plan-${Math.random().toString(36).substring(2)}.json`);
-    fs.writeFileSync(tmpJson, validJson);
+    fs.writeFileSync(tmpJson, VALID_PLAN_JSON);
 
-    const result = spawnSync('bun', [BIN_PATH, tmpJson], {
+    const result = spawnSync('bun', [BIN_PATH, 'view', tmpJson], {
       cwd: path.resolve(__dirname, '..'),
       env: { ...process.env, BROWSER: 'echo' },
       encoding: 'utf8'
@@ -94,45 +87,32 @@ describe('CLI (index.ts)', () => {
 
     fs.unlinkSync(tmpJson);
     const match = result.stdout.match(/Generated HTML: (.*\.html)/);
-    if (match && match[1]) {
-        fs.unlinkSync(match[1].trim());
-    }
+    if (match?.[1]) fs.unlinkSync(match[1].trim());
   });
 
-  it('should cleanup old temp files', () => {
+  it('should cleanup old temp files with both prefixes', () => {
     const tempDir = os.tmpdir();
-    // Use a unique name to avoid collision
-    const oldFileName = `tf-plan-viewer-test-old-${Math.random().toString(36).substring(7)}.html`;
-    const oldFile = path.join(tempDir, oldFileName);
+    const rand = Math.random().toString(36).substring(7);
+    const oldNew = path.join(tempDir, `tf-plan-checkr-test-${rand}.html`);
+    const oldLegacy = path.join(tempDir, `tf-plan-viewer-test-${rand}.html`);
 
-    // Create a really old file (2 minutes ago)
-    fs.writeFileSync(oldFile, 'old content');
-    const oldTime = new Date(Date.now() - 120000);
-    fs.utimesSync(oldFile, oldTime, oldTime);
-
-    const validJson = JSON.stringify({
-      resource_changes: [
-        {
-          address: 'res',
-          type: 'res',
-          name: 'res',
-          change: { actions: ['no-op'], before: {}, after: {}, after_unknown: {} }
-        }
-      ]
-    });
+    // Create old files (2 minutes ago)
+    for (const f of [oldNew, oldLegacy]) {
+      fs.writeFileSync(f, 'old');
+      const oldTime = new Date(Date.now() - 120000);
+      fs.utimesSync(f, oldTime, oldTime);
+    }
 
     const result = spawnSync('bun', [BIN_PATH], {
-      input: validJson,
+      input: VALID_PLAN_JSON,
       env: { ...process.env, BROWSER: 'echo' },
       encoding: 'utf8'
     });
 
-    expect(fs.existsSync(oldFile)).toBe(false);
+    expect(fs.existsSync(oldNew)).toBe(false);
+    expect(fs.existsSync(oldLegacy)).toBe(false);
 
-    // Clean up the new file created by the test
     const match = result.stdout.match(/Generated HTML: (.*\.html)/);
-    if (match && match[1]) {
-        fs.unlinkSync(match[1].trim());
-    }
+    if (match?.[1]) fs.unlinkSync(match[1].trim());
   });
 });

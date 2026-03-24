@@ -49,7 +49,8 @@ async function run() {
   program
     .name('tf-plan-checkr')
     .description('An OpenTofu/Terraform plan visualizer')
-    .version('1.0.0');
+    .version('1.0.0')
+    .enablePositionalOptions();
 
   const viewCmd = new Command('view')
     .description('Visualize an OpenTofu/Terraform plan')
