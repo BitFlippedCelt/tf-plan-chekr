@@ -66,7 +66,7 @@ describe('detectCli', () => {
 });
 
 describe('runPlanWorkflow', () => {
-  const testDir = path.join(os.tmpdir(), `tf-plan-checkr-runner-${Math.random().toString(36).substring(2, 8)}`);
+  const testDir = path.join(os.tmpdir(), `tf-plan-chekr-runner-${Math.random().toString(36).substring(2, 8)}`);
 
   beforeEach(() => {
     fs.mkdirSync(testDir, { recursive: true });
@@ -88,7 +88,7 @@ describe('runPlanWorkflow', () => {
     try {
       runPlanWorkflow({ cli: 'false', cwd: testDir, planArgs: [] });
     } catch {}
-    const tempFile = path.join(testDir, '.tf-plan-checkr-plan.out');
+    const tempFile = path.join(testDir, '.tf-plan-chekr-plan.out');
     expect(fs.existsSync(tempFile)).toBe(false);
   });
 
@@ -122,7 +122,7 @@ elif [ "$1" = "show" ]; then echo '{"resource_changes":[]}'; exit 0; fi
 `, { mode: 0o755 });
 
     runPlanWorkflow({ cli: mockCli, cwd: testDir, planArgs: [] });
-    const tempFile = path.join(testDir, '.tf-plan-checkr-plan.out');
+    const tempFile = path.join(testDir, '.tf-plan-chekr-plan.out');
     expect(fs.existsSync(tempFile)).toBe(false);
   });
 
@@ -136,7 +136,7 @@ elif [ "$1" = "show" ]; then echo '{"resource_changes":[]}'; exit 0; fi
     runPlanWorkflow({ cli: mockCli, cwd: testDir, planArgs: [], keep: true });
     const kept = path.join(testDir, 'plan.out');
     expect(fs.existsSync(kept)).toBe(true);
-    expect(fs.existsSync(path.join(testDir, '.tf-plan-checkr-plan.out'))).toBe(false);
+    expect(fs.existsSync(path.join(testDir, '.tf-plan-chekr-plan.out'))).toBe(false);
   });
 
   it('should pass through extra plan args', () => {
@@ -168,7 +168,7 @@ elif [ "$1" = "show" ]; then exit 1; fi
       cwd: testDir,
       planArgs: [],
     })).toThrow('show command failed');
-    expect(fs.existsSync(path.join(testDir, '.tf-plan-checkr-plan.out'))).toBe(false);
+    expect(fs.existsSync(path.join(testDir, '.tf-plan-chekr-plan.out'))).toBe(false);
   });
 
   it('should throw on invalid JSON from show output', () => {
@@ -183,6 +183,6 @@ elif [ "$1" = "show" ]; then echo 'not valid json'; exit 0; fi
       cwd: testDir,
       planArgs: [],
     })).toThrow('Error parsing JSON from show output');
-    expect(fs.existsSync(path.join(testDir, '.tf-plan-checkr-plan.out'))).toBe(false);
+    expect(fs.existsSync(path.join(testDir, '.tf-plan-chekr-plan.out'))).toBe(false);
   });
 });

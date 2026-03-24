@@ -16,7 +16,7 @@ function cleanupTempFiles() {
     const now = Date.now();
     for (const file of files) {
       // Match both old and new prefixes for transition period
-      if ((file.startsWith('tf-plan-checkr-') || file.startsWith('tf-plan-viewer-')) && file.endsWith('.html')) {
+      if ((file.startsWith('tf-plan-chekr-') || file.startsWith('tf-plan-viewer-')) && file.endsWith('.html')) {
         const filePath = path.join(tempDir, file);
         const stats = fs.statSync(filePath);
         if (now - stats.mtimeMs > 60000) {
@@ -36,7 +36,7 @@ async function viewPlanJson(planJson: any) {
 
   const rootNode = buildTree(planJson.resource_changes);
   const html = generateHTML(rootNode);
-  const tmpPath = path.join(os.tmpdir(), `tf-plan-checkr-${Math.random().toString(36).substring(2, 10)}.html`);
+  const tmpPath = path.join(os.tmpdir(), `tf-plan-chekr-${Math.random().toString(36).substring(2, 10)}.html`);
 
   fs.writeFileSync(tmpPath, html);
   console.log(`Generated HTML: ${tmpPath}`);
@@ -53,7 +53,7 @@ async function run() {
   const program = new Command();
 
   program
-    .name('tf-plan-checkr')
+    .name('tf-plan-chekr')
     .description('An OpenTofu/Terraform plan visualizer')
     .version(require('../package.json').version)
     .enablePositionalOptions();

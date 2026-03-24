@@ -21,7 +21,7 @@ const VALID_PLAN_JSON = JSON.stringify({
 describe('CLI (index.ts)', () => {
   it('should show help with updated binary name', () => {
     const result = spawnSync('bun', [BIN_PATH, '--help'], { encoding: 'utf8' });
-    expect(result.stdout).toContain('Usage: tf-plan-checkr');
+    expect(result.stdout).toContain('Usage: tf-plan-chekr');
     expect(result.status).toBe(0);
   });
 
@@ -93,7 +93,7 @@ describe('CLI (index.ts)', () => {
   it('should cleanup old temp files with both prefixes', () => {
     const tempDir = os.tmpdir();
     const rand = Math.random().toString(36).substring(7);
-    const oldNew = path.join(tempDir, `tf-plan-checkr-test-${rand}.html`);
+    const oldNew = path.join(tempDir, `tf-plan-chekr-test-${rand}.html`);
     const oldLegacy = path.join(tempDir, `tf-plan-viewer-test-${rand}.html`);
 
     // Create old files (2 minutes ago)

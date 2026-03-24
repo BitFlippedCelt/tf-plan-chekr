@@ -1,12 +1,12 @@
-# Contributing to tf-plan-checkr
+# Contributing to tf-plan-chekr
 
 Thanks for your interest in contributing. This document covers how to get set up and what we expect from contributions.
 
 ## Getting Started
 
 ```bash
-git clone https://github.com/BitFlippedCelt/tf-plan-checkr.git
-cd tf-plan-checkr
+git clone https://github.com/BitFlippedCelt/tf-plan-chekr.git
+cd tf-plan-chekr
 bun install
 bun run build
 bun test
@@ -28,7 +28,7 @@ Requires [Bun](https://bun.sh) v1.0+.
 
 ```
 src/index.ts      CLI entry point and subcommand dispatch
-src/config.ts     Config file loading (~/.tf-plan-checkr.json)
+src/config.ts     Config file loading (~/.tf-plan-chekr.json)
 src/runner.ts     CLI detection and plan workflow execution
 src/parser.ts     Plan JSON → tree builder
 src/template.ts   HTML/React viewer generator
@@ -68,7 +68,7 @@ Open an issue on GitHub. Include:
 - What you expected to happen
 - What actually happened
 - Steps to reproduce
-- Your platform and version (`tf-plan-checkr --version`)
+- Your platform and version (`tf-plan-chekr --version`)
 
 ## License
 

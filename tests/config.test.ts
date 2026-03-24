@@ -5,8 +5,8 @@ import * as os from 'node:os';
 import { loadConfig } from '../src/config';
 
 describe('loadConfig', () => {
-  const testDir = path.join(os.tmpdir(), `tf-plan-checkr-test-${Math.random().toString(36).substring(2, 8)}`);
-  const configPath = path.join(testDir, '.tf-plan-checkr.json');
+  const testDir = path.join(os.tmpdir(), `tf-plan-chekr-test-${Math.random().toString(36).substring(2, 8)}`);
+  const configPath = path.join(testDir, '.tf-plan-chekr.json');
 
   beforeEach(() => {
     fs.mkdirSync(testDir, { recursive: true });

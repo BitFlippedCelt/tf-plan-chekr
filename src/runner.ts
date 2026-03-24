@@ -40,7 +40,7 @@ export function detectCli(options: DetectCliOptions): string {
   if (which('terraform')) return 'terraform';
 
   throw new Error(
-    'No OpenTofu or Terraform CLI found. Install tofu or terraform, or set cli in ~/.tf-plan-checkr.json'
+    'No OpenTofu or Terraform CLI found. Install tofu or terraform, or set cli in ~/.tf-plan-chekr.json'
   );
 }
 
@@ -63,7 +63,7 @@ export class SubprocessError extends Error {
   }
 }
 
-const TEMP_PLAN_FILE = '.tf-plan-checkr-plan.out';
+const TEMP_PLAN_FILE = '.tf-plan-chekr-plan.out';
 
 export function runPlanWorkflow(options: RunPlanWorkflowOptions): PlanJson {
   const { cli, cwd, planArgs, keep = false } = options;

@@ -1,14 +1,14 @@
 {
-  "name": "tf-plan-checkr",
+  "name": "tf-plan-chekr",
   "version": "1.0.0",
   "description": "A CLI tool to visualize OpenTofu/Terraform plans as an interactive hierarchical tree in your browser",
   "main": "dist/index.js",
   "bin": {
-    "tf-plan-checkr": "dist/index.js"
+    "tf-plan-chekr": "dist/index.js"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/BitFlippedCelt/tf-plan-checkr.git"
+    "url": "https://github.com/BitFlippedCelt/tf-plan-chekr.git"
   },
   "license": "MIT",
   "author": "Greg Horejsi",

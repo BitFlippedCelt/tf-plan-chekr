@@ -1,4 +1,4 @@
-# tf-plan-checkr
+# tf-plan-chekr
 
 A CLI tool that visualizes OpenTofu/Terraform plan output as an interactive, hierarchical tree in your browser.
 
@@ -20,7 +20,7 @@ Run it in any tofu/terraform project directory and it handles the rest — no pi
 In any OpenTofu or Terraform project directory:
 
 ```bash
-tf-plan-checkr
+tf-plan-chekr
 ```
 
 That's it. The tool detects which CLI is available, runs `plan` and `show`, and opens the result in your browser.
@@ -30,7 +30,7 @@ That's it. The tool detects which CLI is available, runs `plan` and `show`, and 
 ### Zero-config (auto-detect)
 
 ```bash
-tf-plan-checkr
+tf-plan-chekr
 ```
 
 Detects `tofu` first, falls back to `terraform`. Runs plan with a temporary output file, converts it to JSON, opens the viewer, then cleans up.
@@ -38,39 +38,39 @@ Detects `tofu` first, falls back to `terraform`. Runs plan with a temporary outp
 ### Viewing an existing plan file
 
 ```bash
-tf-plan-checkr view plan.json
+tf-plan-chekr view plan.json
 ```
 
 Or with the default subcommand (file path as argument):
 
 ```bash
-tf-plan-checkr plan.json
+tf-plan-chekr plan.json
 ```
 
 ### Piping from stdin
 
 ```bash
-tofu show -json plan.out | tf-plan-checkr
+tofu show -json plan.out | tf-plan-chekr
 ```
 
 ```bash
-terraform show -json plan.out | tf-plan-checkr
+terraform show -json plan.out | tf-plan-chekr
 ```
 
 ### Specifying the CLI explicitly
 
 ```bash
-tf-plan-checkr --cli terraform
+tf-plan-chekr --cli terraform
 ```
 
 ```bash
-tf-plan-checkr --cli tofu
+tf-plan-chekr --cli tofu
 ```
 
 ### Passing extra arguments to the plan command
 
 ```bash
-tf-plan-checkr -- -var-file=prod.tfvars -target=module.network
+tf-plan-chekr -- -var-file=prod.tfvars -target=module.network
 ```
 
 Arguments after `--` are forwarded directly to the underlying `plan` invocation.
@@ -78,10 +78,10 @@ Arguments after `--` are forwarded directly to the underlying `plan` invocation.
 ### Keeping the temporary plan file
 
 ```bash
-tf-plan-checkr --keep
+tf-plan-chekr --keep
 ```
 
-By default the `.tf-plan-checkr-plan.out` temp file is removed after use. `--keep` renames it to `plan.out` in the current directory.
+By default the `.tf-plan-chekr-plan.out` temp file is removed after use. `--keep` renames it to `plan.out` in the current directory.
 
 ## CLI Options
 
@@ -93,7 +93,7 @@ By default the `.tf-plan-checkr-plan.out` temp file is removed after use. `--kee
 
 ## Configuration
 
-Create `~/.tf-plan-checkr.json` to set defaults:
+Create `~/.tf-plan-chekr.json` to set defaults:
 
 ```json
 {
@@ -113,18 +113,18 @@ Command-line flags take precedence over config file values.
 
 ### Pre-built binaries
 
-Download the latest binary for your platform from [GitHub Releases](https://github.com/BitFlippedCelt/tf-plan-checkr/releases) and place it on your PATH.
+Download the latest binary for your platform from [GitHub Releases](https://github.com/BitFlippedCelt/tf-plan-chekr/releases) and place it on your PATH.
 
 Available platforms: Linux (x64/arm64), macOS (x64/arm64), Windows (x64).
 
 ### From source
 
 ```bash
-git clone https://github.com/BitFlippedCelt/tf-plan-checkr.git
-cd tf-plan-checkr
+git clone https://github.com/BitFlippedCelt/tf-plan-chekr.git
+cd tf-plan-chekr
 bun install
 bun run build
-bun link  # optional: makes tf-plan-checkr available globally
+bun link  # optional: makes tf-plan-chekr available globally
 ```
 
 ## Development
