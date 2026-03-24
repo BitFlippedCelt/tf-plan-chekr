@@ -231,7 +231,7 @@ function getReactCode(): string {
                     <header className="flex items-center justify-between px-6 py-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 shadow-sm dark:shadow-xl z-10">
                         <div className="flex items-center gap-3">
                             <div className="w-8 h-8 bg-teal-500 rounded flex items-center justify-center font-bold text-white dark:text-slate-900">TF</div>
-                            <h1 className="text-lg font-semibold tracking-tight">Terraform Plan Viewer</h1>
+                            <h1 className="text-lg font-semibold tracking-tight">OpenTofu/Terraform Plan Viewer</h1>
                         </div>
                         <div className="flex items-center gap-6">
                             <button
@@ -363,7 +363,7 @@ export function generateHTML(data: PlanNode): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terraform Plan Viewer</title>
+    <title>OpenTofu/Terraform Plan Viewer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {

@@ -1,8 +1,25 @@
 {
   "name": "tf-plan-viewer",
   "version": "1.0.0",
-  "description": "A CLI tool to visualize Terraform plan as a hierarchical tree",
+  "description": "A CLI tool to visualize OpenTofu/Terraform plans as an interactive hierarchical tree in your browser",
   "main": "dist/index.js",
+  "bin": {
+    "tf-plan-viewer": "dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BitFlippedCelt/tf-plan-checkr.git"
+  },
+  "license": "MIT",
+  "author": "Greg Horejsi",
+  "keywords": [
+    "opentofu",
+    "terraform",
+    "plan",
+    "viewer",
+    "cli",
+    "infrastructure"
+  ],
   "scripts": {
     "build": "bun build ./src/index.ts --outdir ./dist --target node --bundle",
     "test": "bun test"

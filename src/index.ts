@@ -32,9 +32,9 @@ async function run() {
 
   program
     .name('tf-plan-viewer')
-    .description('A Terraform plan visualizer')
+    .description('An OpenTofu/Terraform plan visualizer')
     .version('0.1.0')
-    .argument('[plan_file]', 'The Terraform plan.json file to visualize', '-')
+    .argument('[plan_file]', 'The OpenTofu/Terraform plan.json file to visualize', '-')
     .action(async (plan_file) => {
       await cleanupTempFiles();
 

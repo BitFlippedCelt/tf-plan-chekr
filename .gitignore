@@ -3,3 +3,13 @@ dist/
 bun.lock
 bun.lockb
 .DS_Store
+._*
+
+# Internal tooling
+.claude/
+.desloppify/
+.planning/
+docs/plans/
+issues.json
+test-plan.json
+scorecard.png
