@@ -58,7 +58,7 @@ describe('CLI (index.ts)', () => {
     const result = spawnSync('bun', [BIN_PATH], {
       input: VALID_PLAN_JSON,
       encoding: 'utf8',
-      env: { ...process.env, BROWSER: 'echo' }
+      env: { ...process.env, BROWSER: 'none', CI: 'true' }
     });
 
     expect(result.stdout).toContain('Generated HTML:');
@@ -78,7 +78,7 @@ describe('CLI (index.ts)', () => {
 
     const result = spawnSync('bun', [BIN_PATH, 'view', tmpJson], {
       cwd: path.resolve(__dirname, '..'),
-      env: { ...process.env, BROWSER: 'echo' },
+      env: { ...process.env, BROWSER: 'none', CI: 'true' },
       encoding: 'utf8'
     });
 
@@ -105,7 +105,7 @@ describe('CLI (index.ts)', () => {
 
     const result = spawnSync('bun', [BIN_PATH], {
       input: VALID_PLAN_JSON,
-      env: { ...process.env, BROWSER: 'echo' },
+      env: { ...process.env, BROWSER: 'none', CI: 'true' },
       encoding: 'utf8'
     });
 

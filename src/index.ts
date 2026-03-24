@@ -40,7 +40,13 @@ async function viewPlanJson(planJson: any) {
 
   fs.writeFileSync(tmpPath, html);
   console.log(`Generated HTML: ${tmpPath}`);
-  await open(tmpPath);
+  if (process.env.BROWSER !== 'none' && !process.env.CI) {
+    try {
+      await open(tmpPath);
+    } catch {
+      // Non-fatal: browser may not be available (headless, SSH)
+    }
+  }
 }
 
 async function run() {
