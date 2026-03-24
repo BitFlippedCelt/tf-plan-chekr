@@ -9,7 +9,7 @@ bun.lockb
 .claude/
 .desloppify/
 .planning/
-docs/plans/
+docs/
 issues.json
 test-plan.json
 scorecard.png

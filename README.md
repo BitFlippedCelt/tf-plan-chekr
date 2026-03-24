@@ -111,17 +111,20 @@ Command-line flags take precedence over config file values.
 
 ## Installation
 
+### Pre-built binaries
+
+Download the latest binary for your platform from [GitHub Releases](https://github.com/BitFlippedCelt/tf-plan-checkr/releases) and place it on your PATH.
+
+Available platforms: Linux (x64/arm64), macOS (x64/arm64), Windows (x64).
+
+### From source
+
 ```bash
 git clone https://github.com/BitFlippedCelt/tf-plan-checkr.git
 cd tf-plan-checkr
 bun install
 bun run build
-```
-
-Optionally, link the binary globally:
-
-```bash
-bun link
+bun link  # optional: makes tf-plan-checkr available globally
 ```
 
 ## Development
